@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Job Tracker — SK VK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=2.7" />
+<style>
+  .tracker-layout{ display:grid; grid-template-columns: 1.1fr 1fr; gap:18px; align-items:stretch; }
+  .filter-bar{ display:flex; gap:10px; margin-bottom:16px; align-items:flex-start; position:relative; }
+  .search-box{ position:relative; max-width:340px; }
+  .search-box input{ width:100%; padding-right:34px; }
+  .search-box svg{ position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-faint); pointer-events:none; }
+  .search-box input{ padding-left:32px; }
+  .filter-btn{
+    width:38px; height:38px; flex-shrink:0; border-radius:9px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text-dim); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .filter-btn:hover{ border-color:var(--accent); color:var(--accent-2); }
+  .filter-btn.active{ border-color:var(--accent); color:var(--accent-2); }
+  .install-ext-btn{
+    display:inline-flex; align-items:center; gap:7px; padding:8px 16px; border-radius:9px; border:none;
+    background:#1ea672; color:#fff; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .install-ext-btn:hover{ filter:brightness(1.06); }
+  .filter-popover{
+    position:absolute; top:46px; left:0; z-index:60; background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:18px; width:300px; box-shadow:0 14px 38px rgba(0,0,0,0.35); display:none;
+  }
+  .filter-popover.open{ display:block; }
+  .filter-popover h4{ display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:14px; }
+  .filter-popover .close-x{ margin-left:auto; cursor:pointer; color:var(--text-faint); background:none; border:none; }
+  .date-presets{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .date-preset{ padding:7px 12px; border-radius:9px; border:1px solid var(--border); font-size:12.5px; color:var(--text-dim); cursor:pointer; background:var(--surface-2); }
+  .date-preset.active{ border-color:var(--accent); color:var(--accent-2); background:var(--accent-soft); }
+  .date-range-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .date-range-row .field{ flex:1; }
+  .date-range-row label{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.04em; }
+  .filter-popover-footer{ display:flex; justify-content:space-between; align-items:center; }
+  .filter-popover-footer .link-btn{ background:none; border:none; color:var(--text-dim); font-size:13px; cursor:pointer; }
+  .filter-popover-footer .link-btn:hover{ color:var(--text); }
+  :root{--green:#5143ce;--mint:#f1efff;--line:#e5e9f0}
+
+  #summaryCards,.tracker-layout{border:1px solid var(--line);border-radius:16px;display:grid}
+  #summaryCards{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:18px;padding:5px}
+  #summaryCards button,.tabs button{background:white;text-align:left;border:none;border-bottom:3px solid transparent;padding:14px 8%;border-radius:10px 10px 0 0;color:#535d5b;cursor:pointer}
+  #summaryCards button{text-transform:uppercase;font:600 clamp(10px,.91vw,13px) system-ui;letter-spacing:.04em}
+  #summaryCards b{display:block;font-size:28px;margin-top:4px;color:#17241f}
+  #summaryCards button:hover,.tabs button:hover{background:#f5faf8}
+  #summaryCards .current,.tabs .current,#summaryCards .current b{color:var(--green);border-bottom-color:var(--green);background:#f1efff}
+  .tracker-layout{grid-template-columns:1.18fr 1fr;height:max(510px,calc(100dvh - 275px))}
+  .tracker-layout>section{min-width:0;min-height:0;display:flex;flex-direction:column}
+  .filter-bar{padding:14px;margin:0;align-items:center}
+  .filter-popover{top:62px;left:10px;max-width:95%}
+  .search-box{max-width:none;flex:1;min-width:0}
+  #searchInput{width:100%}
+  #results{padding:0 18px 12px;color:#61716b;font-size:13px}
+  #jobList,#detailPanel{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;min-height:0}
+  .job-row{padding:19px 16px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:start;border-left:3px solid transparent;border-top:1px solid var(--line);cursor:pointer}
+  .job-row:hover{background:#f6f7fc}
+  .job-row.active{background:var(--mint);border-left-color:var(--green)}
+  .job-row small{display:block;margin:5px 0 11px;font-size:13px;color:#46554f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .job-row strong{overflow-wrap:anywhere;font-size:15px}
+  .job-row aside{text-align:right;display:grid;justify-items:end;align-content:space-between;height:100%;font-size:12px;color:#63716c}
+  .star-btn{background:none;border:0;font-size:21px;cursor:pointer;color:#72847a}
+  .star-btn.fav{color:#af7200}
+  select.stage,.tag{display:inline-block;font:600 12px system-ui;padding:5px 10px;border-radius:20px;background:#efedff;color:#5046b6;border:0;width:auto}
+  .tag{margin:3px 4px 3px 0;overflow-wrap:anywhere}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;text-align:center;font-weight:650;font-size:14px;padding:18px 6px}
+  .right{border-left:1px solid var(--line)}
+  #detailPanel{padding:22px;line-height:1.55;overflow-wrap:anywhere;font-size:14px}
+  #detailPanel h2{font-size:23px;line-height:1.25}
+  #detailPanel h3{margin:19px 0 6px;font-size:16px}
+  #detailPanel ul{padding-left:18px}
+  #detailPanel summary{cursor:pointer;margin:15px 0}
+  .metadata,.filebox{padding:14px;border:1px solid var(--line);border-radius:12px;margin:16px 0}
+  .metadata{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:12px}
+  .metadata small,.kicker{display:block;color:#54635c;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin:8px 0}
+  #detailPanel #pages svg{width:100%;display:block;border:1px solid var(--line);margin-bottom:12px}
+  .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+
+  .modal-backdrop .modal{max-height:90dvh;overflow:auto}
+  @media(max-width:880px){#summaryCards{grid-template-columns:repeat(3,1fr)}.tracker-layout{height:auto;display:block}.right{border:0;border-top:1px solid var(--line)}#jobList{max-height:39vh;flex:auto}#detailPanel{flex:auto}.topbar{flex-wrap:wrap}.job-row{padding:12px 9px}.filter-bar{padding:10px}}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:#12211c66;z-index:999;place-items:center}
+.modal-backdrop.open{display:grid}.modal{width:min(580px,95vw);padding:22px;border-radius:16px;background:white}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin-top:16px}
+.modal .field,.filter-popover .field{padding:0;border:none;min-width:0}
+.modal label,.filter-popover label{font-size:12px;display:block;margin-bottom:5px}
+.modal input,.modal textarea,.modal select,.filter-popover input,#searchInput,#savedResume{border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;min-width:0;background:white;color:#263c34}
+#searchInput{padding-left:32px}
+.empty-state{padding:24px;color:#65726c}
+.date-range-row>*{min-width:0}.date-range-row{flex-wrap:wrap}
+.tracker-layout{border:none;gap:16px;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.tracker-layout>section{background:white;overflow:hidden;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-sm)}
+#summaryCards{background:transparent;gap:10px;border:0;padding:0}
+#summaryCards button{box-shadow:var(--shadow-sm);border:1px solid var(--border);border-radius:16px;min-width:0;overflow-wrap:anywhere;transition:.2s}
+#summaryCards button.current{box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+.tabs{flex:none;padding:6px;margin:12px;background:var(--bg);border:0;border-radius:14px;gap:4px}
+.tabs button{border-radius:10px;background:transparent;padding:11px 4px;border:none;min-width:0}
+.tabs button.current{background:white;box-shadow:var(--shadow-sm);color:var(--green)}
+#detailPanel,#jobList{min-width:0;overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable;scrollbar-color:#9a9ec0 #f2f3fa;scrollbar-width:auto}
+#detailPanel{padding-top:6px}
+#detailPanel #pages svg{height:auto;background:white;box-shadow:var(--shadow-sm)}
+#detailPanel .filebox{background:var(--bg);margin-top:0}
+#detailPanel .btn{white-space:normal}
+@media(min-width:881px){
+ .main{height:100dvh;display:flex;flex-direction:column;padding-block:clamp(12px,3vh,32px);overflow:hidden}
+ .topbar{margin-bottom:16px}
+ .tracker-layout{height:auto;flex:1;min-height:0}
+ .filter-bar,#results,#summaryCards,.topbar{flex:none}
+}
+@media(max-width:880px){.tracker-layout>section{height:min(44dvh,420px);margin-bottom:14px}.tracker-layout>.right{height:70dvh}#jobList,#detailPanel{flex:1;max-height:none}.tabs{scroll-margin-top:76px}}
+@media(max-height:530px) and (min-width:881px){.main{height:auto;overflow:visible}.tracker-layout{flex:none;height:78dvh}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="sidebar-root" data-active="tracker"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Job Tracker</div>
+        <div class="page-sub">Every application, organized in one place.</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn" id="export">↓ Export</button>
+        <button class="btn btn-primary" id="openAddModal">+ Add application</button>
+      </div>
+    </div>
+
+    <div id="summaryCards"></div>
+    <div class="tracker-layout"><section>
+    <div class="filter-bar">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Search by title, company, or location…" />
+      </div>
+      <button class="filter-btn" id="filterToggleBtn" title="Filter by applied date">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      </button>
+      <div class="filter-popover" id="filterPopover">
+        <h4>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Filter by applied date
+          <button class="close-x" id="closeFilterBtn">✕</button>
+        </h4>
+        <div class="date-presets" id="datePresets">
+          <div class="date-preset" data-preset="7">Last 7 days</div>
+          <div class="date-preset" data-preset="30">Last 30 days</div>
+          <div class="date-preset" data-preset="90">Last 90 days</div>
+        </div>
+        <div class="date-range-row">
+          <div class="field"><label>Start date</label><input type="date" id="filterStart" /></div>
+          <div class="field"><label>End date</label><input type="date" id="filterEnd" /></div>
+        </div>
+        <div class="filter-popover-footer">
+          <button class="link-btn" id="clearFilterBtn">Clear</button>
+          <button class="btn btn-primary btn-sm" id="applyFilterBtn">Apply</button>
+        </div>
+      </div>
+    </div>
+    <div id="results"></div><div id="jobList" class="skeleton"></div></section>
+    <section class="right"><div class="tabs"><button id="details" class="current">▤　Job Details</button><button id="used">✧　Resume Used</button></div>
+    <div id="detailPanel" role="region" tabindex="0" aria-labelledby="details"></div></section></div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Add application</h3>
+    <form id="jobForm">
+      <input type="hidden" id="jobId" />
+      <div class="form-grid">
+        <div class="field"><label>Job title*</label><input id="fTitle" required placeholder="Software Engineer" /></div>
+        <div class="field"><label>Company*</label><input id="fCompany" required placeholder="Acme Inc." /></div>
+        <div class="field"><label>Location</label><input id="fLocation" placeholder="Remote / New York, NY" /></div>
+        <div class="field"><label>Salary range</label><input id="fSalary" placeholder="$120,000 – $150,000" /></div>
+        <div class="field"><label>Work arrangement</label><input id="fMode" placeholder="Hybrid, remote or on-site"></div><div class="field"><label>Employment type</label><input id="fType" placeholder="Full-time"></div>
+        <div class="field"><label>Status</label>
+          <select id="fStatus">
+            <option>Saved</option><option>Applied</option><option>Interviewing</option><option>Offer</option><option>Rejected</option><option>Archived</option>
+          </select>
+        </div>
+        <div class="field"><label>Source</label><input id="fSource" placeholder="LinkedIn, referral, etc." /></div>
+        <div class="field"><label>Job posting URL</label><input id="fUrl" placeholder="https://…" /></div>
+        <div class="field"><label>Applied on</label><input type="datetime-local" required id="fDate" /></div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label>Skills required (comma separated)</label><input id="fSkills" placeholder="Python, AWS, SQL" /></div>
+      <div class="field" style="margin-top:16px;"><label>Notes</label><textarea id="fNotes" placeholder="Anything worth remembering…"></textarea></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:22px;">
+        <button type="button" class="btn btn-ghost" id="cancelModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveJobBtn">Save application</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/js/paper.js?v=2.6"></script><script src="/js/api.js?v=2.8"></script>
+<script src="/js/sidebar.js?v=2.7"></script>
+<script src="/js/atsScore.js"></script>
+<script>
+let allJobs = [];
+let selectedId = null;
+let activeStatus = 'Applied';
+let dateFilter = { start: '', end: '' };
+const STATUSES = ['All', 'Applied', 'Interviewing', 'Offer', 'Rejected', 'Archived'];
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+
+const by=id=>document.getElementById(id),esc=escapeHtml;
+let jobs=[],tab='details',epoch=0,request=0;
+const localDate=d=>new Date(+new Date(d)-new Date(d).getTimezoneOffset()*60000).toISOString();
+const relative=d=>{
+ const days=Math.round((Date.parse(localDate(Date.now()).slice(0,10))-Date.parse(localDate(d).slice(0,10)))/86400000);
+ return days===0?'Today':days===1?'Yesterday':days>1?days+'d ago':new Date(d).toLocaleDateString();
+};
+const stamp=d=>new Date(d).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+function stage(j){
+ return `<select class="stage" aria-label="Application status" data-id="${j._id}">${['Saved',...STATUSES.slice(1)].map(v=>`<option ${v===j.status?'selected':''}>${v}</option>`).join('')}</select>`;
+}
+async function change(id,patch){
+ try{await api.put('/api/jobs/'+id,patch);await loadJobs()}catch(e){showToast(e.message,'error');paint()}
+}
+document.addEventListener('change',e=>{if(e.target.matches('.stage'))change(e.target.dataset.id,{status:e.target.value})});
+function paint(){
+ const q=by('searchInput').value.toLowerCase().trim();
+ const includes=(j,s)=>s==='All'||(s==='Favorites'?j.favorite:j.status===s);
+ by('summaryCards').innerHTML=[...STATUSES.slice(1),'Favorites'].map(s=>`<button data-filter="${s}" class="${activeStatus===s?'current':''}">${s==='Offer'?'Offers':s}<b>${jobs.filter(j=>includes(j,s)).length}</b></button>`).join('');
+ allJobs=jobs.filter(j=>{
+  const d=localDate(j.appliedOn).slice(0,10);
+  return includes(j,activeStatus)&&[j.title,j.company,j.location].join(' ').toLowerCase().includes(q)&&(!dateFilter.start||d>=dateFilter.start)&&(!dateFilter.end||d<=dateFilter.end);
+ });
+ by('results').innerHTML=allJobs.length+(allJobs.length===1?' result':' results')+' · <button class="star-btn" style="font-size:13px;color:#5143ce">All jobs ('+jobs.length+')</button>';
+ by('results').querySelector('button').onclick=()=>{activeStatus='All';by('searchInput').value='';by('clearFilterBtn').click()};
+ if(!allJobs.some(j=>j._id===selectedId))selectedId=allJobs[0]?._id;
+ by('jobList').className='';
+ by('jobList').innerHTML=allJobs.map(j=>`<div tabindex="0" class="job-row ${selectedId===j._id?'active':''}" data-id="${j._id}">
+ <svg width="26" height="26" viewBox="0 0 24 24" stroke="#64736e" fill="none" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 21V5Q8 3 10 3H14Q16 3 16 5V21"/></svg>
+ <div><strong>${esc(j.title)}</strong><small>${esc([j.company,j.location].filter(Boolean).join(' · '))}</small>${stage(j)}</div>
+ <aside><button aria-label="Favorite" aria-pressed="${!!j.favorite}" class="star-btn ${j.favorite?'fav':''}">${j.favorite?'★':'☆'}</button>${relative(j.appliedOn)}</aside></div>`).join('')||'<div class="empty-state">No matching jobs. Try All jobs or add an application.</div>';
+ renderDetail();
+}
+by('summaryCards').onclick=e=>{const b=e.target.closest('button');if(b){activeStatus=b.dataset.filter;paint();by('jobList').scrollTop=0}};
+by('searchInput').oninput=paint;
+by('jobList').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('.job-row'))e.target.click()};
+by('jobList').onclick=e=>{
+ const row=e.target.closest('.job-row');if(!row||e.target.closest('select'))return;
+ const id=row.dataset.id;
+ if(e.target.closest('button'))return change(id,{favorite:!jobs.find(j=>j._id===id).favorite});
+ selectedId=id;by('jobList').querySelectorAll('.job-row').forEach(el=>el.classList.toggle('active',el===row));renderDetail();
+ if(innerWidth<=880)by('details').scrollIntoView({block:'center'});
+};
+for(const id of ['details','used'])by(id).onclick=()=>{tab=id;renderDetail()};
+function renderDetail(){
+ const id=++epoch,panel=by('detailPanel'),j=allJobs.find(j=>j._id===selectedId);
+ for(const key of ['details','used'])by(key).classList.toggle('current',key===tab);
+ panel.setAttribute('aria-labelledby',tab);
+ panel.scrollTop=0;
+ for(const name of ['details','used'])by(name).setAttribute('aria-pressed',String(tab===name));
+ if(!j){panel.textContent='Select an application to view its details.';return}
+ if(tab==='used')return resumePanel(j,panel,id);
+ const a=j.postingQualifications?{themes:[],skillsFound:[],highlights:j.postingHighlights||[],qualificationPhrases:j.postingQualifications}:SKVKMatch.analyze(j.notes);
+ const list=items=>'<ul>'+items.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+ const chips=(label,items)=>items.length?'<span class="kicker">'+label+'</span>'+items.map(t=>'<span class="tag">'+esc(t)+'</span>').join(''):'';
+ const skills=[...new Set([...(j.skills||[]),...a.skillsFound])];
+ const soft=a.themes.filter(t=>/communication|collaboration|leadership|teamwork/i.test(t));
+ panel.innerHTML=`<article class="detail-content"><h2>${esc(j.title)}</h2><b>${esc(j.company)}</b> ${esc(j.location)}
+ <div class="actions">${stage(j)} ${esc([j.workMode,j.employmentType].filter(Boolean).join(' · '))}
+ ${/^https?:\/\//i.test(j.jobUrl)?`<a class="tag" href="${esc(j.jobUrl)}" target="_blank" rel="noopener noreferrer">↗ View job posting</a>`:''}</div>
+ <div class="metadata"><div><small>${j.status==='Saved'?'Saved':'Applied'} on</small>${stamp(j.appliedOn)}</div><div><small>Source</small>${esc(j.source)||'—'}</div><div><small>Type</small>${esc(j.employmentType)||'—'}</div></div>
+ ${esc(j.salary)}
+ ${a.highlights.length?'<h3>Key highlights</h3>'+list(a.highlights):''}
+ ${skills.length||a.qualificationPhrases.length||soft.length?"<h3>What we’re looking for</h3>":''}
+ ${chips('Skills',skills)}${chips('Soft skills',soft)}
+ ${a.qualificationPhrases.length?'<h3>Qualifications</h3>'+list(a.qualificationPhrases):''}
+ ${j.notes?'<details><summary>Notes & posting</summary><div style="white-space:pre-wrap">'+esc(j.notes)+'</div></details>':''}
+ <div class="actions"><a class="btn btn-primary" href="/studio.html#jobId=${j._id}">Resume Studio</a><button class="btn" id="edit">Edit</button><button class="btn" id="remove">Delete</button></div></article>`;
+ by('edit').onclick=()=>openModal(j);
+ by('remove').onclick=async()=>{if(confirm('Delete this application and its resume snapshot?'))try{await api.del('/api/jobs/'+j._id);loadJobs()}catch(e){showToast(e.message,'error')}};
+}
+async function resumePanel(j,panel,id){
+ panel.innerHTML='<div class="skeleton"></div>';
+ try{
+  const {snapshot:s}=await api.get('/api/jobs/'+j._id+'/resume');
+  if(id!==epoch)return;
+  panel.innerHTML='<article class="detail-content">'+(s?`<div class="filebox"><strong>${esc(s.filename)}.pdf</strong><p>${esc(s.options.template)} template · Saved ${stamp(s.savedAt)}</p><div class="actions"><button class="btn btn-primary" id="pdf">Download PDF</button><button class="btn" id="docx">Download DOCX</button></div></div>`:'<p>No resume version saved for this application.</p>')+
+  '<details><summary>'+(s?'Replace':'Attach')+' resume</summary><select id="savedResume" aria-label="Resume"></select><button class="btn" id="attach">Save version</button></details><div id="pages"></div></article>';
+  by('attach').disabled=true;
+  panel.querySelector('details').ontoggle=async e=>{
+   if(!e.target.open)return;
+   try{
+    const {resumes}=await api.get('/api/resumes');
+    if(epoch!==id)return;
+    by('savedResume').replaceChildren(...resumes.map(r=>new Option(r.title,r._id)));
+    if(!resumes.length)by('savedResume').add(new Option('Import a resume first',''));
+    by('attach').disabled=!resumes.length;
+   }catch(e){showToast(e.message,'error')}
+  };
+  by('attach').onclick=()=>{if(!s||confirm('Replace this stored version?'))change(j._id,{resumeId:by('savedResume').value})};
+  if(!s)return;
+  for(const format of ['pdf','docx'])by(format).onclick=async()=>{
+   try{
+    const r=await fetch('/api/resumes/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...s,format})});
+    if(!r.ok)throw Error('Download failed. Please check your session.');
+    const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=s.filename+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   }catch(e){showToast(e.message,'error')}
+  };
+  const plan=await api.post('/api/resumes/export',{...s,format:'layout'});
+  if(id===epoch)draw(plan);
+ }catch(e){if(id===epoch){const target=by('pages')||panel;target.textContent=e.message}}
+}
+by('export').onclick=()=>{
+ const columns=['title','company','location','status','appliedOn','source','workMode','employmentType','salary','jobUrl','favorite','skills','notes'];
+ const quote=value=>'"'+String(value??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+ const csv=[columns,...allJobs.map(j=>columns.map(k=>j[k]))].map(row=>row.map(quote).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv'}));a.download='SKVK-jobs.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+async function loadJobs(){
+ const id=++request;
+ try{
+  const data=await api.get('/api/jobs');
+  if(id!==request)return;
+  jobs=data.jobs;
+  if(id===1&&!jobs.some(j=>j.status==='Applied'))activeStatus='All';
+  paint();
+ }catch(e){by('jobList').className='';showToast(e.message,'error')}
+}
+function draw(plan){return renderPaper(plan,by('pages'))}
+// Filter-by-date popover
+const filterPopover = document.getElementById('filterPopover');
+const filterToggleBtn = document.getElementById('filterToggleBtn');
+filterToggleBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  filterPopover.classList.toggle('open');
+});
+document.getElementById('closeFilterBtn').addEventListener('click', () => filterPopover.classList.remove('open'));
+document.addEventListener('click', (e) => {
+  if (!filterPopover.contains(e.target) && e.target !== filterToggleBtn && !filterToggleBtn.contains(e.target)) {
+    filterPopover.classList.remove('open');
+  }
+});
+document.querySelectorAll('.date-preset').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.date-preset').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const days = Number(btn.dataset.preset);
+    const end = new Date();
+    const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
+    document.getElementById('filterStart').value = localDate(start).slice(0,10);
+    document.getElementById('filterEnd').value = localDate(end).slice(0,10);
+  });
+});
+document.getElementById('applyFilterBtn').addEventListener('click', () => {
+  dateFilter.start = document.getElementById('filterStart').value;
+  dateFilter.end = document.getElementById('filterEnd').value;
+  filterToggleBtn.classList.toggle('active', !!(dateFilter.start || dateFilter.end));
+  filterPopover.classList.remove('open');
+  loadJobs();
+});
+document.getElementById('clearFilterBtn').addEventListener('click', () => {
+  dateFilter.start = ''; dateFilter.end = '';
+  document.getElementById('filterStart').value = '';
+  document.getElementById('filterEnd').value = '';
+  document.querySelectorAll('.date-preset').forEach((b) => b.classList.remove('active'));
+  filterToggleBtn.classList.remove('active');
+  loadJobs();
+});
+
+// Modal logic
+const backdrop = document.getElementById('modalBackdrop');
+function openModal(job) {
+  document.getElementById('modalTitle').textContent = job ? 'Edit application' : 'Add application';
+  document.getElementById('jobId').value = job ? job._id : '';
+  document.getElementById('fTitle').value = job ? job.title : '';
+  document.getElementById('fCompany').value = job ? job.company : '';
+  document.getElementById('fLocation').value = job ? job.location : '';
+  document.getElementById('fSalary').value = job ? job.salary : '';
+  document.getElementById('fStatus').value = job ? job.status : 'Applied';
+  by('fMode').value=job?.workMode||'';
+  by('fType').value=job?.employmentType||'';
+  document.getElementById('fSource').value = job ? job.source : '';
+  document.getElementById('fUrl').value = job ? job.jobUrl : '';
+  document.getElementById('fSkills').value = job && job.skills ? job.skills.join(', ') : '';
+  document.getElementById('fNotes').value = job ? job.notes : '';
+  by('fDate').value=localDate(job?.appliedOn||Date.now()).slice(0,16);
+  backdrop.classList.add('open');
+}
+function closeModal() { backdrop.classList.remove('open'); }
+document.getElementById('openAddModal').addEventListener('click', () => openModal(null));
+document.getElementById('cancelModal').addEventListener('click', closeModal);
+backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
+
+document.getElementById('jobForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('saveJobBtn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const id = document.getElementById('jobId').value;
+  const payload = {
+    title: document.getElementById('fTitle').value.trim(),
+    company: document.getElementById('fCompany').value.trim(),
+    location: document.getElementById('fLocation').value.trim(),
+    workMode:by('fMode').value.trim(),employmentType:by('fType').value.trim(),
+    salary: document.getElementById('fSalary').value.trim(),
+    status: document.getElementById('fStatus').value,
+    source: document.getElementById('fSource').value.trim(),
+    jobUrl: document.getElementById('fUrl').value.trim(),
+    notes: document.getElementById('fNotes').value.trim(),
+    skills: document.getElementById('fSkills').value.split(',').map(s=>s.trim()).filter(Boolean),
+    appliedOn:new Date(by('fDate').value).toISOString()
+  };
+  try {
+    if (id) {
+      await api.put(`/api/jobs/${id}`, payload);
+      showToast('Application updated');
+    } else {
+      const { job } = await api.post('/api/jobs', payload);
+      selectedId = job._id;
+      showToast('Application added');
+    }
+    activeStatus=payload.status==='Saved'?'All':payload.status;closeModal();
+    loadJobs();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save application';
+  }
+});
+
+(async function init() {
+  if(!await requireSession())return;
+  loadJobs();
+})();
+</script>
+</body>
+</html>

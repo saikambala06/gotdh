@@ -1,0 +1,95 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f3;color:#172f2b;font:14px/1.55 system-ui,sans-serif}
+header,strong,form,.pair,.score,summary{display:flex;align-items:center;gap:9px}
+header{background:white;padding:15px 4%;border-bottom:1px solid #dbe4df;flex-wrap:wrap}
+strong{font-size:18px;letter-spacing:-.6px;margin-right:15px}
+i{background:#084f41;color:white;padding:6px;border-radius:9px;font:bold 15px system-ui}
+.space,form label,summary span{flex:1;min-width:0}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #cfddd6;border-radius:8px;background:white;padding:9px 11px;min-width:0}
+button,select,summary{cursor:pointer;font-weight:600}
+button:hover,button:focus-visible{background:#e1f4ed;color:#064335}
+.solid{background:#047655;color:white;border-color:#047655}
+button:disabled{opacity:.45;cursor:wait}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,32%);gap:22px;max-width:1460px;margin:auto;padding:24px 4%}
+aside,article,form,.change{border:1px solid #dce5df;border-radius:14px;background:white;padding:20px;box-shadow:0 3px 8px #203d3005}
+aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;align-self:start}
+form{flex-wrap:wrap;align-items:end}
+form label{min-width:115px;font-size:12px;font-weight:600}
+form input,form select,textarea,#posting{width:100%;margin-top:5px;font-size:14px;font-weight:400}
+.pair>*{flex:1}#jd{min-height:145px}
+#status,small,.note{color:#516760;font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+#status{padding:14px 4px}
+article{padding:6%}
+article input,article textarea{display:block;font:16px/1.5 Georgia,serif;width:100%;border:1px solid transparent;padding:4px;color:#222;resize:vertical}
+article input:hover,article textarea:hover,article :focus{background:#f5faf8;border-color:#bbd7ce}
+article>input:first-child{font:bold 28px Georgia;text-align:center}
+h3{font:700 14px Georgia;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #66766e;padding-bottom:4px;margin:22px 0 7px}
+h2{font-size:19px;letter-spacing:-.6px;margin:0}
+h4{margin:12px 4px 0}
+.score{justify-content:space-between;margin-bottom:15px}
+.score b{font-size:33px;color:#096f50}
+details{padding:12px 0;border-top:1px solid #e2ebe6}
+summary:before{content:'›';color:#638279;font-size:17px}
+details[open]>summary:before{transform:rotate(90deg)}
+meter{width:58px;accent-color:#087951}
+.note{margin:8px 0}
+.chip{display:inline-block;background:#dcf5e9;color:#075d42;border:1px solid #acd9c6;margin:3px 3px 2px 0;border-radius:7px;padding:4px 7px;font-size:12px}
+.gap{background:#fff7e9;border-color:#e7c999;color:#76450e}
+.change{margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+del,ins{display:block;padding:8px;margin:8px 0;color:#685d58;background:#fcf2ef}
+ins{background:#fff7d9;color:#2f3b35;text-decoration:none}
+@media(max-width:900px){main{display:flex;flex-direction:column}section{display:contents}form{order:0}#status{order:1}aside{position:static;max-height:none;width:100%;order:2}#changes{order:3}article{order:4}header{gap:5px}strong{width:100%}button,select{font-size:13px;padding:8px}.space{display:none}}
+.contact{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
+.contact input{flex:1 1 145px;text-align:center;font:14px Georgia}
+.contact input:placeholder-shown{font:12px system-ui}
+#analysis details details{display:inline-block;padding:0;max-width:100%;border:0}
+#analysis details details[open]{display:block}
+#analysis details details summary:before{display:none}
+#analysis details details summary span{flex:none;max-width:100%}
+#analysis .note{font-size:13px}
+@media(max-width:540px){.contact input{flex-basis:100%}}
+.previewbar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;border-top:1px solid #dce7e0;padding-top:10px}
+.previewbar{margin:0 0 10px;order:4}
+#posting{min-width:0}
+#all:disabled{cursor:default}
+
+#paper{padding:0;border:0;background:transparent;box-shadow:none;min-width:0;width:100%;border-radius:0}
+#paper svg{display:block;background:white;box-shadow:0 2px 9px #142c2217;width:100%;height:auto;margin:0 0 18px}
+#paper.editing text{cursor:pointer}#paper.editing text:hover{fill:#047655;text-decoration:underline}
+#controls{order:4;padding:14px;background:white;border:1px solid #cbded5;margin-bottom:14px;border-radius:10px;max-height:42vh;overflow:auto;scroll-margin-top:10px}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:9px;margin:9px 0}
+#fields label{font-size:12px;text-transform:capitalize;min-width:0}
+#fields input:not([type=checkbox]),#fields textarea{display:block;width:100%;font:15px/1.4 system-ui;text-transform:none}
+#fields textarea{min-height:118px}
+.wide{grid-column:1/-1}
+#analysis details details{display:inline-block;padding:0;max-width:100%;border:0}
+#analysis details details[open]{display:block}
+#analysis details details summary:before{display:none}
+#analysis details details summary span{flex:none;max-width:100%}
+main>section{min-width:0}
+
+[hidden]{display:none!important}
+#editor{min-width:0;order:4}
+#returnJob{margin:0 0 16px}
+#editor .previewbar{border:0;padding:0}
+#editor h2{font-size:23px;letter-spacing:-.6px}
+.key{font-size:13px;color:#47625b;margin:0 0 15px}
+mark{display:inline-block;background:#fff0aa;color:#453712;border-radius:5px;padding:2px 7px;margin-left:5px}
+#depthHint{font-size:13px;color:#416559;margin-top:10px}
+#controls .previewbar{flex-wrap:wrap}
+#controls .previewbar select{max-width:52vw}
+#paper [data-highlight]{pointer-events:none}
+#controls{max-height:72vh}
+#fields .roleCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:18px;border:1px solid #d4e1db;border-radius:16px;align-items:center}
+#fields label{font-size:14px;color:#172f2b;font-weight:600;text-transform:none}
+#fields input{margin-top:5px}
+#fields .roleCard input[type=checkbox]{margin-left:8px;accent-color:#047655}
+#fields .remove,.item button{color:#9d313c;border:none;justify-self:end}
+.item{display:grid;grid-template-columns:12px 1fr 34px;align-items:center;gap:6px;margin:8px 0}
+#fields .item textarea{min-height:78px;resize:vertical;line-height:1.45}
+@media(max-width:520px){#fields .roleCard{padding:10px;gap:8px}#editor h2{font-size:18px}.previewbar{gap:5px}}
+
+#status:empty{display:none}
+#editor{scroll-margin-top:16px}
+#controls .previewbar{position:sticky;top:-14px;z-index:2;background:white;padding:10px 0;border-bottom:1px solid #e5ece9}
+#fields .item input{width:100%}

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resume Studio · SKVK</title><link rel="stylesheet" href="css/studio.css"></head>
+<body>
+<header><strong><i>SK</i> Resume Studio</strong><button id="library">My resumes ↗</button><span class="space"></span></header>
+<main>
+<section><form id="job">
+<label>Source resume<select id="source" required></select></label>
+<label>Target role<input id="title" placeholder="Job title"></label><label>Employer<input id="company" placeholder="Company"></label>
+<label>Level<select id="level"><option value="light">Low · Polish</option><option selected value="balanced">Medium · Balanced</option><option value="deep">High · In depth</option></select></label>
+<button class="solid">✦ Tailor resume</button>
+<button type="button" class="solid" disabled id="all">Apply all</button><div id="posting"><div class="pair"><input id="city" placeholder="Location" aria-label="Job location"><input id="mode" placeholder="Work arrangement" aria-label="Work arrangement"></div><textarea required minlength="30" maxlength="60000" id="jd" placeholder="Paste the job description, including requirements and responsibilities." aria-label="Posting text"></textarea></div>
+</form>
+<div id="depthHint"></div><div id="status" role="status">Loading resumes…</div>
+<div id="changes"></div>
+<div id="editor">
+<button id="returnJob" hidden>‹ Tailoring</button>
+<div class="previewbar"><h2>Edit resume</h2><span class="space"></span><button id="reset">Reset</button><button class="solid" id="download" disabled>↓ Download</button></div>
+<div class="key">Select a section to edit it. <mark>Tailored or newly added</mark></div>
+<div id="controls" hidden><div class="previewbar"><label>Editing <select id="part"></select></label><div><button id="cancel">Cancel</button> <button class="solid" id="done">Done</button></div></div><div id="fields"></div></div>
+<article id="paper"></article></div></section>
+<aside><div id="analysis"></div></aside></main>
+<script src="js/atsScore.js"></script><script src="js/groups.js"></script><script src="js/paper.js"></script><script src="js/studio-api.js"></script><script src="js/studio.js"></script></body></html>

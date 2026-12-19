@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My resumes · SKVK</title><link rel="stylesheet" href="/css/app.css?v=2.7">
+<style>
+.main{max-width:1460px;width:100%;margin:auto;margin-top:0}
+.actions,.line,.row,.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{padding:20px;border-bottom:1px solid var(--border);gap:16px}.row:last-child{border:none}
+.grow{flex:1;min-width:150px;overflow-wrap:anywhere}.file{background:#ecf8f4;color:#13785e;padding:9px 14px;border-radius:10px;font-weight:700}
+#name{font-weight:700;max-width:350px;flex:1;min-width:140px}
+#state{color:#14654e;font-size:13px}#state.error{color:#a22}
+#layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;align-items:start;margin-top:24px}
+#sections{position:sticky;top:18px;padding:13px}.step{width:100%;background:none;border:none;padding:10px 8px;border-radius:9px;text-align:left;font-size:13px;color:#42536d}
+.step.active{background:#e6f7f1;color:#096247;font-weight:700}.step span{margin-left:auto}.step i{font-style:normal;color:#148160}
+progress{width:100%;accent-color:#158263;height:8px}
+.block{padding:22px;margin:14px 0}.block h3{font-size:13px;color:#617088;margin:0}
+.label{margin-top:10px}h2{letter-spacing:-.04em;margin:0}
+.line{flex-wrap:nowrap;margin-top:8px}.line .field{min-width:0}
+textarea.field.bullet{min-height:58px;font-size:13px}
+.remove{border:0;background:none;color:#964340;padding:6px}
+@media(max-width:1000px){#layout{grid-template-columns:minmax(0,1fr)}#layout>*{min-width:0}#sections{position:static}#steps{display:flex;overflow:auto}.step{white-space:nowrap;width:auto;flex-wrap:nowrap}.row{gap:10px;padding:15px}.form-grid{grid-template-columns:1fr}}
+</style></head><body><div class="app"><div id="sidebar-root" data-active="resumes"></div>
+<main class="main"><div id="library">
+<header class="topbar"><div><div class="page-title">My resumes</div><div id="count" class="page-sub"></div></div>
+<div class="actions"><a class="btn btn-primary" href="/parse-resume.html">+ Import resume</a><button id="new" class="btn btn-ghost">Start blank</button></div></header>
+<div id="list" class="card">Loading…</div></div>
+<div hidden id="editor">
+<div class="actions"><button id="back" class="btn btn-ghost">← My resumes</button><input class="field" id="name" aria-label="Resume name">
+<button class="btn btn-ghost" id="star"></button><button id="word" class="btn btn-ghost">DOCX</button><button id="pdf" class="btn btn-ghost">PDF</button>
+<button id="save" class="btn btn-primary">Save</button><span id="state" role="status"></span></div>
+<div id="layout"><nav id="sections" class="card"></nav><section><div class="actions"><h2 class="grow" id="heading"></h2><button class="btn btn-ghost" id="tailor">Tailor for a job →</button></div>
+<div id="fields"></div><div id="navigation" class="actions" style="justify-content:space-between;margin-top:24px"></div></section></div></div>
+<p role="alert" id="error"></p></main></div>
+<script src="/js/groups.js"></script><script src="/js/api.js?v=2.8"></script><script src="/js/sidebar.js?v=2.7"></script><script src="/js/jszip.min.js"></script><script src="/js/word.js"></script><script src="/js/library.js"></script></body></html>

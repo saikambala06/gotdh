@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import resume · SKVK</title><link rel="stylesheet" href="/css/app.css?v=2.7">
+<style>
+.main{max-width:1080px;width:100%;margin:0 auto}.pane{padding:clamp(16px,4vw,38px)}.crumb{display:inline-block;color:#584cca;font-weight:600;margin-bottom:20px}
+.drop{display:grid;justify-items:center;gap:9px;text-align:center;padding:46px 14px;background:#f6f5ff;border:2px dashed #c6c1f8;border-radius:16px;cursor:pointer}
+.drop:hover,.over,.drop:focus-within{border-color:#6557f5;background:#efedff}
+.drop input{width:1px;height:1px;opacity:0;position:absolute}.drop b{font-size:19px}.drop svg{width:52px;color:#6557f5;background:white;border-radius:15px;padding:11px;box-shadow:var(--shadow-sm)}
+summary{cursor:pointer;font-weight:650}details{margin-top:18px}textarea.field{margin:10px 0}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.actions h2{flex:1;margin:0;font-size:20px}
+#status,#saveStatus{margin-top:14px;overflow-wrap:anywhere;color:#325b56}#status.error{color:#a42432}#saveStatus a{color:#5643cb;text-decoration:underline}
+label{display:block}#review{margin-top:18px}.group{padding:18px 0;border-top:1px solid var(--border);margin-top:18px}
+h3{margin:0 0 12px}.hint{font-size:13px}#review input{margin-top:4px}.save{position:sticky;bottom:0;padding:14px 0;background:white}
+</style></head><body><div class="app"><div id="sidebar-root" data-active="resumes"></div>
+<main class="main"><a class="crumb" href="/resumes.html">← My resumes</a>
+<header class="topbar"><div><div class="page-title">Import a resume</div><div class="page-sub">Upload your file, check the extracted details and save a new resume.</div></div></header>
+<section class="card pane">
+<label class="drop" id="dropzone"><input type="file" accept=".pdf,.doc,.docx" id="fileInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5"/></svg>
+<b>Drop your resume here</b><span class="hint">PDF, DOCX or DOC · Up to 4 MB</span><span class="btn btn-primary">Choose file</span></label>
+<details id="paste"><summary>Paste or correct the source text</summary><textarea class="field" id="pasted" aria-label="Source text" maxlength="300000" rows="10"></textarea><button class="btn btn-ghost" id="useText">Read text</button></details>
+<div id="status" role="status"></div></section>
+<section class="card pane" hidden id="review"><div class="actions"><h2>Review your details</h2><button class="btn btn-ghost" id="clear">Start over</button></div>
+<p class="hint">Check employer names, locations and dates. Each line in the bullet editor is one bullet. Text that wraps stays together.</p>
+<label>Resume name<input id="saveTitleInput" class="field"></label><div id="fields"></div>
+<div class="save"><div class="actions"><button class="btn btn-primary" id="saveResumeBtn">Save to My resumes</button><button class="btn btn-ghost" id="json">Save JSON</button></div><div id="saveStatus" role="status"></div></div>
+</section></main></div><script src="/js/groups.js"></script><script src="/js/api.js?v=2.8"></script><script src="/js/sidebar.js?v=2.7"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let resume,active;
+function field(key,label,value,rows){
+ const attrs=' class="field" data-path="'+key+'"';
+ return '<label>'+label+(rows?'<textarea rows="'+rows+'"'+attrs+'>'+esc(value)+'</textarea>':'<input'+attrs+' value="'+esc(value)+'">')+'</label>';
+}
+function draw(){
+ let html='<div class="group form-grid">'+Object.entries({name:'Full name',email:'Email',phone:'Phone',location:'Location',linkedin:'LinkedIn',portfolio:'Portfolio'}).map(([k,l])=>field('personal.'+k,l,resume.personal[k])).join('')+'</div>';
+ html+=field('summary','Summary',resume.summary,4)+'<h3>Skills</h3><div id="categories"></div>';
+ html+='<h3>Work experience · '+resume.experience.length+(resume.experience.length===1?' role':' roles')+'</h3>';
+ resume.experience.forEach((e,i)=>{
+ const path='experience.'+i+'.';
+ html+='<div class="group"><div class="form-grid">'+Object.entries({role:'Job title',company:'Company',location:'Location',startDate:'Start date',endDate:'End date'}).map(([k,l])=>field(path+k,l,e[k])).join('')+'<label><input type="checkbox" data-path="'+path+'current" '+(e.current?'checked':'')+'> Current role</label></div>'+field(path+'description','Bullets · one per line',e.description,6)+'</div>';
+ });
+ html+='<h3>Education · '+resume.education.length+'</h3>';
+ resume.education.forEach((e,i)=>{
+  const path='education.'+i+'.';
+  html+='<div class="group"><div class="form-grid">'+Object.entries({school:'School',degree:'Degree',field:'Field of study',location:'Location',startDate:'Start date',endDate:'End date'}).map(([k,l])=>field(path+k,l,e[k])).join('')+'<label><input type="checkbox" data-path="'+path+'current" '+(e.current?'checked':'')+'> Currently studying</label></div>'+field(path+'description','Details',e.description,2)+'</div>';
+ });
+ html+='<p class="hint">'+resume.education.length+' education entries · '+resume.certifications.length+' certifications · '+resume.projects.length+' projects. All ten sections are editable after saving.</p>';
+ $('fields').innerHTML=html;SkillGroups.mount($('categories'),resume.skillGroups||SkillGroups.group(resume.skills),(groups,skills)=>Object.assign(resume,{skillGroups:groups,skills}));$('review').hidden=false;
+}
+$('fields').oninput=e=>{
+ if(!e.target.dataset.path)return;const a=e.target.dataset.path.split('.'),k=a.pop(),item=a.reduce((v,n)=>v[n],resume);
+ item[k]=k==='skills'?[...new Set(e.target.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean))]:k==='current'?e.target.checked:e.target.value;
+ if(k==='current'&&item.current){item.endDate='';draw()}
+};
+function clearReview(){$('saveTitleInput').disabled=false;active?.abort();$('review').hidden=true;$('status').textContent='';$('saveStatus').textContent='';$('saveResumeBtn').disabled=false;$('fileInput').value='';resume=null}
+$('clear').onclick=()=>{clearReview();$('pasted').value='';$('dropzone').scrollIntoView()};
+async function read(file){
+ clearReview();const controller=active=new AbortController();
+ const timer=setTimeout(()=>controller.abort('timeout'),35000);
+ $('status').className='busy';
+ try{
+ if(file&&file.size>4194304)throw Error('Please choose a file up to 4 MB.');
+ if(!file&&!$('pasted').value.trim())throw Error('Paste your resume first.');
+ $('status').textContent='Reading '+(file?.name||'your text')+'…';
+ const body=new FormData();if(file)body.append('file',file);
+ const response=await fetch('/api/resumes/'+(file?'parse':'parse-text'),{method:'POST',signal:controller.signal,headers:file?{}:{'Content-Type':'application/json'},body:file?body:JSON.stringify({text:$('pasted').value})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.parsed)throw Error(data.error||'Import failed. Try pasting the text.');
+ if(active!==controller)return;
+ resume=data.parsed;$('pasted').value=data.rawText;$('saveTitleInput').value=resume.personal.name||file?.name||'Imported resume';
+ $('status').textContent=(file?.name||'Text')+' · '+resume.skills.length+' skills and '+resume.experience.length+(resume.experience.length===1?' role found.':' roles found.');
+ $('paste').open=false;draw();$('review').scrollIntoView({behavior:'smooth'});
+ }catch(e){if(active===controller){$('status').className='error';$('status').textContent=controller.signal.aborted?'Import timed out. Try pasting text.':e.message}}finally{clearTimeout(timer);if(active===controller)document.getElementById('status').classList.remove('busy')}
+}
+$('useText').onclick=()=>read();
+$('fileInput').onchange=e=>{if(e.target.files[0])read(e.target.files[0])};
+$('dropzone').ondragover=e=>{e.preventDefault();$('dropzone').classList.add('over')};
+$('dropzone').ondragleave=()=>$('dropzone').classList.remove('over');
+$('dropzone').ondrop=e=>{e.preventDefault();$('dropzone').classList.remove('over');if(e.dataTransfer.files[0])read(e.dataTransfer.files[0])};
+$('json').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(resume,null,2)],{type:'application/json'}));a.download='resume.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('saveResumeBtn').onclick=async()=>{
+ const source=resume;$('saveResumeBtn').disabled=true;
+ try{const result=await api.post('/api/resumes',{...source,title:$('saveTitleInput').value.trim()});
+ if(resume===source){$('saveStatus').innerHTML='Saved · <a href="/resumes.html?resumeId='+encodeURIComponent(result.resume._id)+'">Edit all sections →</a>';$('fields').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=true);$('saveTitleInput').disabled=true}}
+ catch(e){$('saveStatus').textContent=e.message;$('saveResumeBtn').disabled=false}
+};
+requireSession();
+</script></body></html>

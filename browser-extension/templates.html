@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a template · SKVK</title><link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/templates.css"></head>
+<body>
+<header><strong><i>SK</i> Resume Studio</strong><span class="space"></span><button id="back">‹ Back to tailor resume</button></header>
+<div id="gallery">
+<h1>Choose your resume template</h1>
+<p>Preview your current draft in each design. Select a template to adjust the layout and download a PDF or Word document.</p>
+<div id="cards"></div>
+</div>
+<div id="viewer" hidden>
+<div id="tools">
+<button id="choose">‹ Templates</button><b id="design"></b>
+<label>Font <select id="font"></select></label>
+<label>Size <select id="size"></select></label>
+<label>Spacing <input type="range" id="spacing" min="108" max="160"><output id="leading"></output></label>
+<label>Zoom <input type="range" id="zoom" min="50" max="150" step="5" value="100"><output id="scale">100%</output></label>
+</div>
+<div id="canvas"><div id="paper"></div></div>
+<footer><input aria-label="File name" id="filename" maxlength="120"><span id="count"></span><span class="space"></span><button id="docx">↓ Word</button><button class="solid" id="pdf">↓ PDF</button></footer>
+</div>
+<div id="message" role="status" hidden></div>
+<script src="js/studio-api.js"></script><script src="js/designs.js"></script><script src="js/paper.js"></script><script src="js/templates.js"></script></body></html>
